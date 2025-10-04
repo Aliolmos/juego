@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Felices 3 Meses</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Playfair Display', serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            color: #fff;
+            overflow-x: hidden;
+            min-height: 100vh;
+            perspective: 1000px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            padding: 40px 0;
+            position: relative;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 1s ease;
+        }
+
+        .header.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .title {
+            font-family: 'Dancing Script', cursive;
+            font-size: 4rem;
+            color: #e94560;
+            margin-bottom: 10px;
+            text-shadow: 0 0 10px rgba(233, 69, 96, 0.5);
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: #a9b7d0;
+            font-style: italic;
+        }
+
+        .section {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 30px;
+            margin: 40px 0;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            opacity: 0;
+            transform: translateY(50px);
+            transition: all 1s ease;
+        }
+
+        .section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .section-title {
+            font-family: 'Dancing Script', cursive;
+            font-size: 2.5rem;
+            color: #e94560;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .quiz-container {
+            display: grid;
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .question-card {
+            background: rgba(255, 255, 255, 0.08);
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #e94560;
+        }
+
+        .question-text {
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            color: #ffd700;
+        }
+
+        .answer-input {
+            width: 100%;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            color: white;
+            font-size: 1rem;
+            margin-bottom: 10px;
+        }
+
+        .answer-input:focus {
+            outline: none;
+            border-color: #e94560;
+        }
+
+        .check-btn {
+            background: linear-gradient(135deg, #e94560, #c2185b);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .check-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(233, 69, 96, 0.4);
+        }
+
+        .result {
+            margin-top: 10px;
+            font-weight: bold;
+            min-height: 25px;
+        }
+
+        .correct {
+            color: #4CAF50;
+        }
+
+        .incorrect {
+            color: #f44336;
+        }
+
+        .score-container {
+            text-align: center;
+            margin-top: 30px;
+            padding: 20px;
+            background: rgba(233, 69, 96, 0.1);
+            border-radius: 10px;
+            border: 2px solid #e94560;
+        }
+
+        .score {
+            font-size: 2rem;
+            color: #ffd700;
+            font-weight: bold;
+        }
+
+        .final-message {
+            text-align: center;
+            padding: 40px 0;
+            font-family: 'Dancing Script', cursive;
+            font-size: 2rem;
+            color: #e94560;
+            opacity: 0;
+            transform: scale(0.8);
+            transition: all 1s ease;
+        }
+
+        .final-message.visible {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .floating-hearts {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .floating-heart {
+            position: absolute;
+            font-size: 1.5rem;
+            color: rgba(233, 69, 96, 0.3);
+            animation: float 15s linear infinite;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.7;
+            }
+            90% {
+                opacity: 0.7;
+            }
+            100% {
+                transform: translateY(-100px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        .heart-divider {
+            font-size: 2rem;
+            color: #e94560;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        /* Modal de resultados */
+        .result-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .result-content {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+            border: 3px solid;
+            animation: pulseBorder 2s infinite;
+        }
+
+        @keyframes pulseBorder {
+            0%, 100% { border-color: #e94560; }
+            50% { border-color: #ffd700; }
+        }
+
+        .result-title {
+            font-family: 'Dancing Script', cursive;
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+        }
+
+        .result-message {
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .result-score {
+            font-size: 3rem;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+
+        .result-btn {
+            background: #e94560;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+
+        .result-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(233, 69, 96, 0.4);
+        }
+
+        /* Colores para diferentes puntuaciones */
+        .score-fail { color: #f44336; }
+        .score-close { color: #ff9800; }
+        .score-good { color: #4CAF50; }
+        .score-excellent { color: #ffd700; }
+        .score-perfect { 
+            color: #ffd700; 
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+            animation: glow 1.5s infinite alternate;
+        }
+
+        @keyframes glow {
+            from { text-shadow: 0 0 10px rgba(255, 215, 0, 0.5); }
+            to { text-shadow: 0 0 20px rgba(255, 215, 0, 0.8), 0 0 30px rgba(255, 215, 0, 0.6); }
+        }
+    </style>
+</head>
+<body>
+    <div class="floating-hearts" id="floatingHearts"></div>
+    
+    <!-- Modal de resultados -->
+    <div class="result-modal" id="resultModal">
+        <div class="result-content">
+            <h2 class="result-title" id="resultTitle">Resultado</h2>
+            <div class="result-score" id="resultScoreDisplay">0/12</div>
+            <p class="result-message" id="resultMessage">
+                ¡Gracias por jugar!
+            </p>
+            <button class="result-btn" onclick="closeResult()">Cerrar</button>
+        </div>
+    </div>
+    
+    <div class="container">
+        <div class="header" id="header">
+            <h1 class="title">Felices 3 Meses</h1>
+            <p class="subtitle">Un pequeño test para demostrar cuánto me conoces 💕</p>
+        </div>
+        
+        <div class="section" id="quizSection">
+            <h2 class="section-title">¿Cuánto Sabes de Mí?</h2>
+            <p style="text-align: center; margin-bottom: 30px; color: #a9b7d0;">
+                Responde estas preguntas sobre tu novia. ¡Veamos qué tan buen novio eres! 😊
+            </p>
+            
+            <div class="quiz-container" id="quizContainer">
+                <!-- Las preguntas se generarán automáticamente con JavaScript -->
+            </div>
+            
+            <div class="score-container">
+                <h3>Tu Puntuación</h3>
+                <div class="score" id="score">0/12</div>
+                <p style="color: #a9b7d0; margin-top: 10px;">
+                    ¡Demuéstrame que eres el mejor novio del mundo!
+                </p>
+                <button class="check-btn" onclick="checkFinalScore()" style="margin-top: 15px;">
+                    Verificar Puntuación Final
+                </button>
+            </div>
+        </div>
+        
+        <div class="heart-divider">❤️</div>
+        
+        <div class="final-message" id="finalMessage">
+            <p>Feliz 3er mes, mi amor</p>
+            <p>Gracias por estos meses increíbles</p>
+            <p>Te amo con todo mi corazón ❤️</p>
+        </div>
+    </div>
+
+    <script>
+        // Preguntas y respuestas correctas
+        const questions = [
+            {
+                question: "¿Cuál es mi nombre?",
+                answer: "Alina Trinidad"
+            },
+            {
+                question: "¿Cuál es mi apellido?",
+                answer: "Olmos"
+            },
+            {
+                question: "¿Cuándo cumplo años? (formato: DD/MM)",
+                answer: "23/12"
+            },
+            {
+                question: "¿Cuántos hermanos tengo?",
+                answer: "3"
+            },
+            {
+                question: "¿Qué deporte practico?",
+                answer: "Futbol"
+            },
+            {
+                question: "¿He viajado fuera del país? (Sí/No)",
+                answer: "No"
+            },
+            {
+                question: "¿Cuál es mi color favorito?",
+                answer: "Verde agua y celeste"
+            },
+            {
+                question: "¿Cuál es mi número favorito?",
+                answer: "52"
+            },
+            {
+                question: "¿Qué voy a estudiar?",
+                answer: "Ingenieria en computacion"
+            },
+            {
+                question: "¿Cuántos anillos tengo?",
+                answer: "3"
+            },
+            {
+                question: "¿De qué color son mis ojos?",
+                answer: "Marron oscuro"
+            },
+            {
+                question: "¿Qué personaje de Disney me gusta?",
+                answer: "Stitch"
+            }
+        ];
+
+        let score = 0;
+        let totalQuestions = questions.length;
+
+        // Crear corazones flotantes
+        function createFloatingHearts() {
+            const container = document.getElementById('floatingHearts');
+            const heartCount = 15;
+            
+            for (let i = 0; i < heartCount; i++) {
+                const heart = document.createElement('div');
+                heart.classList.add('floating-heart');
+                heart.innerHTML = '❤️';
+                heart.style.left = Math.random() * 100 + 'vw';
+                heart.style.animationDelay = Math.random() * 15 + 's';
+                heart.style.fontSize = (Math.random() * 1 + 1) + 'rem';
+                container.appendChild(heart);
+            }
+        }
+
+        // Crear el quiz
+        function createQuiz() {
+            const quizContainer = document.getElementById('quizContainer');
+            
+            questions.forEach((q, index) => {
+                const questionCard = document.createElement('div');
+                questionCard.className = 'question-card';
+                questionCard.innerHTML = `
+                    <div class="question-text">${index + 1}. ${q.question}</div>
+                    <input type="text" class="answer-input" id="answer${index}" placeholder="Escribe tu respuesta aquí...">
+                    <button class="check-btn" onclick="checkAnswer(${index})">Verificar</button>
+                    <div class="result" id="result${index}"></div>
+                `;
+                quizContainer.appendChild(questionCard);
+            });
+        }
+
+        // Verificar respuesta
+        function checkAnswer(index) {
+            const userAnswer = document.getElementById(`answer${index}`).value.trim().toLowerCase();
+            const correctAnswer = questions[index].answer.toLowerCase();
+            const resultElement = document.getElementById(`result${index}`);
+            
+            if (userAnswer === correctAnswer) {
+                resultElement.textContent = '✅ Correcto!';
+                resultElement.className = 'result correct';
+                if (!resultElement.dataset.checked) {
+                    score++;
+                    updateScore();
+                    resultElement.dataset.checked = 'true';
+                }
+            } else {
+                resultElement.textContent = '❌ Incorrecto. La respuesta es: ' + questions[index].answer;
+                resultElement.className = 'result incorrect';
+            }
+        }
+
+        // Actualizar puntuación
+        function updateScore() {
+            document.getElementById('score').textContent = `${score}/${totalQuestions}`;
+        }
+
+        // Verificar puntuación final y mostrar resultado
+        function checkFinalScore() {
+            const answeredQuestions = document.querySelectorAll('[data-checked="true"]').length;
+            const currentScore = score;
+            
+            if (answeredQuestions < totalQuestions) {
+                alert(`¡Aún te faltan ${totalQuestions - answeredQuestions} preguntas por responder!`);
+                return;
+            }
+
+            showResult(currentScore);
+        }
+
+        // Mostrar resultado según la puntuación
+        function showResult(finalScore) {
+            const resultModal = document.getElementById('resultModal');
+            const resultTitle = document.getElementById('resultTitle');
+            const resultScoreDisplay = document.getElementById('resultScoreDisplay');
+            const resultMessage = document.getElementById('resultMessage');
+            
+            // Aplicar clase de color según la puntuación
+            resultScoreDisplay.textContent = `${finalScore}/${totalQuestions}`;
+            
+            // Definir mensajes según la puntuación
+            if (finalScore < 6) {
+                resultTitle.textContent = "Aprobaste ✅";
+                resultTitle.style.color = "#4CAF50";
+                resultScoreDisplay.className = "result-score score-fail";
+                resultMessage.innerHTML = `
+                    <strong>¡Aprobaste justito!</strong><br>
+                    Con ${finalScore} de ${totalQuestions} aciertos<br>
+                    ¡Pero necesitas prestarme más atención! 💕<br>
+                    <small>Menos de 6 sería reprobar 😉</small>
+                `;
+            } else if (finalScore === 6) {
+                resultTitle.textContent = "¡Estuviste Cerca! 🎯";
+                resultTitle.style.color = "#ff9800";
+                resultScoreDisplay.className = "result-score score-close";
+                resultMessage.innerHTML = `
+                    <strong>¡Casi casi!</strong><br>
+                    Con ${finalScore} de ${totalQuestions} aciertos<br>
+                    Te falta conocerme un poquito más...<br>
+                    ¡Pero vas por buen camino! 🌟
+                `;
+            } else if (finalScore >= 7 && finalScore <= 9) {
+                resultTitle.textContent = "¡Bastante Bien! 👍";
+                resultTitle.style.color = "#4CAF50";
+                resultScoreDisplay.className = "result-score score-good";
+                resultMessage.innerHTML = `
+                    <strong>¡Bastante bien!</strong><br>
+                    Con ${finalScore} de ${totalQuestions} aciertos<br>
+                    Demuestras que me prestas atención<br>
+                    ¡Eso me encanta! 💖
+                `;
+            } else if (finalScore >= 10 && finalScore <= 11) {
+                resultTitle.textContent = "¡Excelente! 🎉";
+                resultTitle.style.color = "#ffd700";
+                resultScoreDisplay.className = "result-score score-excellent";
+                resultMessage.innerHTML = `
+                    <strong>¡Excelente!</strong><br>
+                    Con ${finalScore} de ${totalQuestions} aciertos<br>
+                    ¡Me conoces muchísimo!<br>
+                    Eres un novio increíble 💫
+                `;
+            } else if (finalScore === 12) {
+                resultTitle.textContent = "¡PERFECTO! 🌟";
+                resultTitle.style.color = "#ffd700";
+                resultScoreDisplay.className = "result-score score-perfect";
+                resultMessage.innerHTML = `
+                    <strong>¡PUNTUACIÓN PERFECTA!</strong><br>
+                    ${finalScore} de ${totalQuestions} aciertos<br>
+                    ¡Me conoces ABSOLUTAMENTE TODO!<br>
+                    Eres el mejor novio del universo 💕<br>
+                    <em>Te amo con todo mi corazón ❤️</em>
+                `;
+                // Mostrar también el mensaje final romántico
+                document.getElementById('finalMessage').classList.add('visible');
+            }
+            
+            resultModal.style.display = 'flex';
+        }
+
+        // Cerrar modal de resultados
+        function closeResult() {
+            document.getElementById('resultModal').style.display = 'none';
+        }
+
+        // Detectar elementos visibles al hacer scroll
+        function checkVisibility() {
+            const elements = document.querySelectorAll('.header, .section, .final-message');
+            const windowHeight = window.innerHeight;
+            
+            elements.forEach(element => {
+                const elementTop = element.getBoundingClientRect().top;
+                const elementVisible = 150;
+                
+                if (elementTop < windowHeight - elementVisible) {
+                    element.classList.add('visible');
+                }
+            });
+        }
+
+        // Inicializar
+        document.addEventListener('DOMContentLoaded', function() {
+            createFloatingHearts();
+            createQuiz();
+            
+            // Mostrar elementos iniciales
+            const header = document.getElementById('header');
+            header.classList.add('visible');
+            
+            // Comprobar visibilidad al hacer scroll
+            window.addEventListener('scroll', checkVisibility);
+            
+            // Comprobar visibilidad inicial
+            setTimeout(checkVisibility, 100);
+        });
+    </script>
+</body>
+</html>
